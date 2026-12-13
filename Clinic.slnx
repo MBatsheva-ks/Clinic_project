@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Bll/Bll.csproj" Id="e9965ecf-2a0e-479b-9f34-fb1f262667a5" />
+  <Project Path="Clinic/Clinic.csproj" />
+  <Project Path="Dal/Dal.csproj" Id="411c0940-64a5-4ef6-9d5e-bd5334af20ed" />
+  <Project Path="Dto/Dto.csproj" Id="f2a769b8-c827-44cb-80a8-3794c6b585a8" />
+</Solution>
