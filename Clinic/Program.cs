@@ -1,7 +1,8 @@
-using Dal;
-using Dal.Models;
-using Dal.Interfaces;
+using Bll;
 using Bll.Interfaces;
+using Dal;
+using Dal.Interfaces;
+using Dal.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,8 @@ builder.Services.AddScoped<Dal.Interfaces.ISpecialtyDal, Dal.SpecialtyDal>();
 builder.Services.AddScoped<Bll.Interfaces.ISpecialtyBll, Bll.SpecialtyBll>();
 builder.Services.AddScoped<Dal.Interfaces.IDoctorDal, Dal.DoctorDal>();
 builder.Services.AddScoped<Bll.Interfaces.IDoctorBll, Bll.DoctorBll>();
+builder.Services.AddScoped<Dal.Interfaces.IPatientDal, Dal.PatientDal>();
+builder.Services.AddScoped<Bll.Interfaces.IPatientBll, Bll.PatientBll>();
 
 // הגדרת CORS עבור פרויקט ה-Angular
 builder.Services.AddCors(options =>
