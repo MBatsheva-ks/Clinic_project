@@ -8,10 +8,6 @@ namespace Clinic.Controllers
         [ApiController]
     public class PatientsController : Controller
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
         private readonly IPatientBll _patientBll;
 
         public PatientsController(IPatientBll patientBll)

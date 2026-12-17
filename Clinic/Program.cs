@@ -18,6 +18,8 @@ builder.Services.AddScoped<Dal.Interfaces.IDoctorDal, Dal.DoctorDal>();
 builder.Services.AddScoped<Bll.Interfaces.IDoctorBll, Bll.DoctorBll>();
 builder.Services.AddScoped<Dal.Interfaces.IPatientDal, Dal.PatientDal>();
 builder.Services.AddScoped<Bll.Interfaces.IPatientBll, Bll.PatientBll>();
+builder.Services.AddScoped<Bll.Interfaces.IAppointmentBll, Bll.AppointmentBll>();
+builder.Services.AddScoped<Dal.Interfaces.IAppointmentDal, Dal.AppointmentDal>();
 
 // הגדרת CORS עבור פרויקט ה-Angular
 builder.Services.AddCors(options =>
