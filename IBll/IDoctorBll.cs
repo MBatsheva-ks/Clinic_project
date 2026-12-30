@@ -1,6 +1,6 @@
 ﻿using Dto;
 
-namespace Bll.Interfaces
+namespace IBll
 {
     public interface IDoctorBll
     {

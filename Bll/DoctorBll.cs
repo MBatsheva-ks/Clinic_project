@@ -1,4 +1,5 @@
-﻿using Bll.Interfaces;
+﻿using IBll;
+using Bll.Converters;
 using Dal.Interfaces;
 using Dto;
 
@@ -15,13 +16,16 @@ namespace Bll
 
         public async Task<List<DoctorDto>> GetAllAsync()
         {
-            return await _doctorDal.GetAllAsync();
+            var doctors = await _doctorDal.GetAllAsync();
+            return doctors.ToDtoList();
         }
 
         public async Task<DoctorDto?> GetByIdAsync(int id)
         {
             if (id <= 0) return null;
-            return await _doctorDal.GetByIdAsync(id);
+
+            var doctor = await _doctorDal.GetByIdAsync(id);
+            return doctor?.ToDto();
         }
     }
 }

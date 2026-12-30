@@ -1,7 +1,7 @@
 ﻿using Dto;
 using SpecialtyEntity = Dal.Models.Specialty;
 
-namespace Dal.Converters
+namespace Bll.Converters
 {
     public static class SpecialtyConverter
     {

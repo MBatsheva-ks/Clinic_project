@@ -1,7 +1,7 @@
 ﻿using Dto;
 using DoctorEntity = Dal.Models.Doctor;
 
-namespace Dal.Converters
+namespace Bll.Converters
 {
     public static class DoctorConverter
     {

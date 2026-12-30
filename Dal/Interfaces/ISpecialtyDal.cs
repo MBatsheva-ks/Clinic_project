@@ -1,16 +1,13 @@
-﻿using Dto;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Dal.Models;
 
 namespace Dal.Interfaces
 {
     public interface ISpecialtyDal
     {
-        Task<List<SpecialtyDto>> GetAllAsync();
-        Task<SpecialtyDto?> GetByIdAsync(int id);
-        Task<SpecialtyDto> AddAsync(SpecialtyDto specialty);
-        Task<bool> UpdateAsync(SpecialtyDto specialty);
+        Task<List<Specialty>> GetAllAsync();
+        Task<Specialty?> GetByIdAsync(int id);
+        Task<Specialty> AddAsync(Specialty specialty);
+        Task<bool> UpdateAsync(Specialty specialty);
         Task<bool> DeleteAsync(int id);
     }
 }

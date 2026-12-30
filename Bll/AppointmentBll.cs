@@ -1,12 +1,9 @@
-﻿using Bll.Interfaces;
+﻿// BLL/Services/AppointmentBll.cs
+using IBll;
 using Dal.Converters;
 using Dal.Interfaces;
 using Dto;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Dto;
-using Dal.Converters;
+using Bll.Converters;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -16,10 +13,18 @@ namespace Bll
     public class AppointmentBll : IAppointmentBll
     {
         private readonly IAppointmentDal _appointmentDal;
+        private readonly IPatientDal _patientDal;
+        private readonly IDoctorDal _doctorDal;
 
-        public AppointmentBll(IAppointmentDal appointmentDal)
+        // הזרקת תלויות (DI) דרך הבנאי — כולל גישה ל-Patient ו-Doctor לצורך ולידציה עסקית
+        public AppointmentBll(
+            IAppointmentDal appointmentDal,
+            IPatientDal patientDal,
+            IDoctorDal doctorDal)
         {
             _appointmentDal = appointmentDal;
+            _patientDal = patientDal;
+            _doctorDal = doctorDal;
         }
 
         public async Task<List<AppointmentDto>> GetAllAppointmentsAsync()
@@ -52,18 +57,43 @@ namespace Bll
             return AppointmentConverter.ToDtoList(appointments);
         }
 
+        /// <summary>
+        /// יצירת תור חדש עם ולידציה עסקית מלאה מול כמה ישויות: Patient, Doctor ו-Appointments קיימים.
+        /// </summary>
         public async Task<AppointmentDto> AddAppointmentAsync(AppointmentDto appointmentDto)
         {
+            // 1. בדיקת קלט בסיסית
+            if (appointmentDto == null)
+            {
+                throw new InvalidOperationException("נתוני התור חסרים.");
+            }
+
             if (appointmentDto.AppointmentDate <= DateTime.Now)
             {
                 throw new InvalidOperationException("לא ניתן לקבוע תור לתאריך או שעה שכבר עברו.");
             }
 
-            if (appointmentDto.DurationMinutes <= 0)
+            // 2. בדיקה שהפציינט קיים במערכת (Entity: Patient)
+            var patient = await _patientDal.GetByIdAsync(appointmentDto.PatientId);
+            if (patient == null)
             {
-                appointmentDto.DurationMinutes = 15; // ברירת מחדל אם לא הוזן משך תור
+                throw new InvalidOperationException("הפציינט המבוקש לא קיים במערכת.");
             }
 
+            // 3. בדיקה שהרופא קיים במערכת (Entity: Doctor)
+            var doctor = await _doctorDal.GetByIdAsync(appointmentDto.DoctorId);
+            if (doctor == null)
+            {
+                throw new InvalidOperationException("הרופא המבוקש לא קיים במערכת.");
+            }
+
+            // 4. קביעת משך תור ברירת מחדל אם לא הוזן ערך תקין
+            if (appointmentDto.DurationMinutes <= 0)
+            {
+                appointmentDto.DurationMinutes = 15;
+            }
+
+            // 5. בדיקת התנגשות זמנים מול תורים פעילים קיימים (Entity: Appointment)
             bool hasConflict = await _appointmentDal.HasConflictAsync(
                 appointmentDto.DoctorId,
                 appointmentDto.PatientId,
@@ -75,16 +105,59 @@ namespace Bll
                 throw new InvalidOperationException("קיימת התנגשות זמנים: הרופא או הפציינט תפוסים בטווח שעות זה.");
             }
 
-            appointmentDto.Status = string.IsNullOrWhiteSpace(appointmentDto.Status) ? "Scheduled" : appointmentDto.Status;
+            // 6. השלמת שדות מערכת אוטומטיים
+            appointmentDto.Status = string.IsNullOrWhiteSpace(appointmentDto.Status)
+                ? "Scheduled"
+                : appointmentDto.Status;
             appointmentDto.CreatedAt = DateTime.Now;
 
+            // 7. המרה ל-Entity, שמירה ב-DB ומיפוי חזרה ל-DTO
             var entity = AppointmentConverter.ToEntity(appointmentDto);
             var created = await _appointmentDal.AddAsync(entity);
-            return AppointmentConverter.ToDto(created);
+
+            var resultDto = AppointmentConverter.ToDto(created);
+            resultDto.PatientFullName = $"{patient.FirstName} {patient.LastName}";
+            resultDto.DoctorFullName = $"{doctor.FirstName} {doctor.LastName}";
+
+            return resultDto;
         }
 
+        /// <summary>
+        /// עדכון תור קיים כולל בדיקת התנגשויות (למעט התור הנוכחי עצמו).
+        /// </summary>
         public async Task<bool> UpdateAppointmentAsync(AppointmentDto appointmentDto)
         {
+            if (appointmentDto == null)
+            {
+                throw new InvalidOperationException("נתוני התור חסרים.");
+            }
+
+            // ודא שהתור אכן קיים לפני שמבצעים בדיקות נוספות
+            var existingAppointment = await _appointmentDal.GetByIdAsync(appointmentDto.AppointmentId);
+            if (existingAppointment == null)
+            {
+                return false;
+            }
+
+            // בדיקת קיום פציינט ורופא
+            var patient = await _patientDal.GetByIdAsync(appointmentDto.PatientId);
+            if (patient == null)
+            {
+                throw new InvalidOperationException("הפציינט המבוקש לא קיים במערכת.");
+            }
+
+            var doctor = await _doctorDal.GetByIdAsync(appointmentDto.DoctorId);
+            if (doctor == null)
+            {
+                throw new InvalidOperationException("הרופא המבוקש לא קיים במערכת.");
+            }
+
+            if (appointmentDto.DurationMinutes <= 0)
+            {
+                appointmentDto.DurationMinutes = 15;
+            }
+
+            // אם התור לא מבוטל — בודקים שהמועד החדש לא מתנגש עם תור אחר
             if (appointmentDto.Status != "Cancelled")
             {
                 bool hasConflict = await _appointmentDal.HasConflictAsync(
@@ -99,6 +172,9 @@ namespace Bll
                     throw new InvalidOperationException("לא ניתן לעדכן את התור עקב התנגשות זמנים.");
                 }
             }
+
+            // שומרים על תאריך היצירה המקורי כדי שלא יידרס ל-null בעדכון
+            appointmentDto.CreatedAt = existingAppointment.CreatedAt;
 
             var entity = AppointmentConverter.ToEntity(appointmentDto);
             return await _appointmentDal.UpdateAsync(entity);

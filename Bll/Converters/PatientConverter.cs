@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Dal.Converters
+namespace Bll.Converters
 {
     public static class PatientConverter
     {

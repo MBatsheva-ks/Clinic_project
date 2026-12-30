@@ -65,5 +65,14 @@ namespace Dal
             await _context.SaveChangesAsync();
             return true;
         }
+        public async Task<int> GetAppointmentsCountLazyAsync(int patientId)
+        {
+            var patient = await _context.Patients.FindAsync(patientId);
+            if (patient == null) return -1;
+
+            // ברגע שניגשים ל-patient.Appointments ללא Include,
+            // EF Core שולח אוטומטית שאילתת SELECT נוספת ל-SQL Server (Lazy Loading)!
+            return patient.Appointments.Count;
+        }
     }
 }

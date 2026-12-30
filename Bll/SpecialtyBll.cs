@@ -1,6 +1,7 @@
-﻿using Bll.Interfaces;
+﻿using IBll;
 using Dal.Interfaces;
 using Dto;
+using Bll.Converters;
 
 namespace Bll
 {
@@ -15,13 +16,15 @@ namespace Bll
 
         public async Task<List<SpecialtyDto>> GetAllAsync()
         {
-            return await _specialtyDal.GetAllAsync();
+            var specialties = await _specialtyDal.GetAllAsync();
+            return specialties.ToDtoList();
         }
 
         public async Task<SpecialtyDto?> GetByIdAsync(int id)
         {
             if (id <= 0) return null;
-            return await _specialtyDal.GetByIdAsync(id);
+            var specialty = await _specialtyDal.GetByIdAsync(id);
+            return specialty?.ToDto();
         }
 
         public async Task<SpecialtyDto> AddAsync(SpecialtyDto specialty)
@@ -32,7 +35,8 @@ namespace Bll
             specialty.SpecialtyName = specialty.SpecialtyName.Trim();
             specialty.Description = specialty.Description?.Trim();
 
-            return await _specialtyDal.AddAsync(specialty);
+            var newSpecialty = await _specialtyDal.AddAsync(specialty.ToEntity());
+            return newSpecialty.ToDto();
         }
 
         public async Task<bool> UpdateAsync(SpecialtyDto specialty)
@@ -46,7 +50,7 @@ namespace Bll
             specialty.SpecialtyName = specialty.SpecialtyName.Trim();
             specialty.Description = specialty.Description?.Trim();
 
-            return await _specialtyDal.UpdateAsync(specialty);
+            return await _specialtyDal.UpdateAsync(specialty.ToEntity());
         }
 
         public async Task<bool> DeleteAsync(int id)

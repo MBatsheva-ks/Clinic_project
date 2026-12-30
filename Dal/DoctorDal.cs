@@ -1,7 +1,5 @@
-﻿using Dal.Converters;
-using Dal.Interfaces;
+﻿using Dal.Interfaces;
 using Dal.Models;
-using Dto;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dal
@@ -15,22 +13,22 @@ namespace Dal
             _context = context;
         }
 
-        public async Task<List<DoctorDto>> GetAllAsync()
+        public async Task<List<Doctor>> GetAllAsync()
         {
             var doctors = await _context.Doctors
                 .Include(d => d.Specialty)
                 .ToListAsync();
 
-            return doctors.ToDtoList();
+            return doctors;
         }
 
-        public async Task<DoctorDto?> GetByIdAsync(int id)
+        public async Task<Doctor?> GetByIdAsync(int id)
         {
             var doctor = await _context.Doctors
                 .Include(d => d.Specialty)
                 .FirstOrDefaultAsync(d => d.DoctorId == id);
 
-            return doctor?.ToDto();
+            return doctor;
         }
     }
 }

@@ -1,7 +1,5 @@
-﻿using Dal.Converters;
-using Dal.Interfaces;
+﻿using Dal.Interfaces;
 using Dal.Models;
-using Dto;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dal
@@ -15,34 +13,32 @@ namespace Dal
             _context = context;
         }
 
-        public async Task<List<SpecialtyDto>> GetAllAsync()
+        public async Task<List<Specialty>> GetAllAsync()
         {
             var list = await _context.Specialties.ToListAsync();
-            return list.ToDtoList();
+            return list;
         }
 
-        public async Task<SpecialtyDto?> GetByIdAsync(int id)
+        public async Task<Specialty?> GetByIdAsync(int id)
         {
             var entity = await _context.Specialties.FindAsync(id);
-            return entity?.ToDto();
+            return entity;
         }
 
-        public async Task<SpecialtyDto> AddAsync(SpecialtyDto specialtyDto)
+        public async Task<Specialty> AddAsync(Specialty specialty)
         {
-            var entity = specialtyDto.ToEntity();
-            _context.Specialties.Add(entity);
+            _context.Specialties.Add(specialty);
             await _context.SaveChangesAsync();
-
-            return entity.ToDto();
+            return specialty;
         }
 
-        public async Task<bool> UpdateAsync(SpecialtyDto specialtyDto)
+        public async Task<bool> UpdateAsync(Specialty specialty)
         {
-            var existing = await _context.Specialties.FindAsync(specialtyDto.SpecialtyId);
+            var existing = await _context.Specialties.FindAsync(specialty.SpecialtyId);
             if (existing == null) return false;
 
-            existing.SpecialtyName = specialtyDto.SpecialtyName;
-            existing.Description = specialtyDto.Description;
+            existing.SpecialtyName = specialty.SpecialtyName;
+            existing.Description = specialty.Description;
 
             await _context.SaveChangesAsync();
             return true;

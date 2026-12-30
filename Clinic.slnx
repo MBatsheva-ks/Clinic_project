@@ -3,4 +3,5 @@
   <Project Path="Clinic/Clinic.csproj" />
   <Project Path="Dal/Dal.csproj" Id="411c0940-64a5-4ef6-9d5e-bd5334af20ed" />
   <Project Path="Dto/Dto.csproj" Id="f2a769b8-c827-44cb-80a8-3794c6b585a8" />
+  <Project Path="IBll/IBll.csproj" Id="880b5d99-09c0-42a0-aab0-565889f27aa2" />
 </Solution>

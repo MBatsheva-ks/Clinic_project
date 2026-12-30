@@ -14,5 +14,6 @@ namespace Dal.Interfaces
         Task<Patient> AddAsync(Patient patient);
         Task<bool> UpdateAsync(Patient patient);
         Task<bool> DeleteAsync(int id);
+        Task<int> GetAppointmentsCountLazyAsync(int patientId);
     }
 }

@@ -1,10 +1,11 @@
 ﻿using Dal.Converters;
 using Dal.Interfaces;
 using Dto;
+using Bll.Converters;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Bll.Interfaces;
+using IBll;
 using System.Threading.Tasks;
 
 namespace Bll

@@ -1,4 +1,4 @@
-﻿using Bll.Interfaces;
+﻿using IBll;
 using Dal.Models;
 using Dto;
 using Microsoft.AspNetCore.Mvc;

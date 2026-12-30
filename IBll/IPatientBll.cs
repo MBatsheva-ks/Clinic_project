@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Bll.Interfaces
+namespace IBll
 {
     public interface IPatientBll
     {
