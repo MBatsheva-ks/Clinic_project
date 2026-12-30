@@ -6,5 +6,6 @@ namespace Dal.Interfaces
     {
         Task<List<Doctor>> GetAllAsync();
         Task<Doctor?> GetByIdAsync(int id);
+        Task<List<Doctor>> GetAllAsync(int? specialtyId = null);
     }
 }

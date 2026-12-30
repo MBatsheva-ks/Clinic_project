@@ -27,5 +27,10 @@ namespace Bll
             var doctor = await _doctorDal.GetByIdAsync(id);
             return doctor?.ToDto();
         }
+        public async Task<List<DoctorDto>> GetAllAsync(int? specialtyId = null)
+        {
+            var doctors = await _doctorDal.GetAllAsync(specialtyId);
+            return doctors.ToDtoList();
+        }
     }
 }

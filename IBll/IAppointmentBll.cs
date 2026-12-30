@@ -16,5 +16,7 @@ namespace IBll
         Task<bool> UpdateAppointmentAsync(AppointmentDto appointmentDto);
         Task<bool> CancelAppointmentAsync(int id);
         Task<bool> DeleteAppointmentAsync(int id);
+        Task<List<DateTime>> GetAvailableSlotsAsync(int doctorId, DateTime date);
+        Task<List<DateOnly>> GetAvailableDaysAsync(int doctorId);
     }
 }

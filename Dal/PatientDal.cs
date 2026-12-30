@@ -58,9 +58,20 @@ namespace Dal
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var patient = await _context.Patients.FindAsync(id);
+            var patient = await _context.Patients
+                .Include(p => p.Appointments)
+                    .ThenInclude(a => a.MedicalRecord)
+                .FirstOrDefaultAsync(p => p.PatientId == id);
             if (patient == null) return false;
 
+            var appointments = patient.Appointments.ToList();
+            var records = appointments
+                .Where(a => a.MedicalRecord != null)
+                .Select(a => a.MedicalRecord)
+                .ToList();
+
+            _context.MedicalRecords.RemoveRange(records);
+            _context.Appointments.RemoveRange(appointments);
             _context.Patients.Remove(patient);
             await _context.SaveChangesAsync();
             return true;

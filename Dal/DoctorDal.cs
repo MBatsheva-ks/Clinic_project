@@ -30,5 +30,12 @@ namespace Dal
 
             return doctor;
         }
+        public async Task<List<Doctor>> GetAllAsync(int? specialtyId = null)
+        {
+            return await _context.Doctors
+                .Include(d => d.Specialty)
+                .Where(d => d.IsActive && (specialtyId == null || d.SpecialtyId == specialtyId))
+                .ToListAsync();
+        }
     }
 }

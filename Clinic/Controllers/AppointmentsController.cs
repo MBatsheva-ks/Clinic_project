@@ -99,5 +99,29 @@ namespace Clinic.Controllers
             if (!deleted) return NotFound();
             return NoContent();
         }
+        [HttpGet("doctor/{doctorId}/available")]
+        public async Task<IActionResult> GetAvailableSlots(int doctorId, [FromQuery] DateTime date)
+        {
+            try
+            {
+                return Ok(await _appointmentBll.GetAvailableSlotsAsync(doctorId, date));
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+        [HttpGet("doctor/{doctorId}/available-days")]
+        public async Task<IActionResult> GetAvailableDays(int doctorId)
+        {
+            try
+            {
+                return Ok(await _appointmentBll.GetAvailableDaysAsync(doctorId));
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }

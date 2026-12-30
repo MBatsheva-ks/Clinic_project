@@ -189,5 +189,58 @@ namespace Bll
         {
             return await _appointmentDal.DeleteAsync(id);
         }
+
+        // הגדרות יומן המרפאה
+        private const int StartHour = 8;
+        private const int EndHour = 16;
+        private const int SlotMinutes = 15;
+        private const int DaysAhead = 30;
+
+        public async Task<List<DateTime>> GetAvailableSlotsAsync(int doctorId, DateTime date)
+        {
+            var doctor = await _doctorDal.GetByIdAsync(doctorId);
+            if (doctor == null)
+                throw new InvalidOperationException("הרופא המבוקש לא קיים במערכת.");
+
+            if (date.DayOfWeek == DayOfWeek.Friday || date.DayOfWeek == DayOfWeek.Saturday)
+                return new List<DateTime>();
+
+            // המרפאה סגורה בשישי ובשבת
+            if (date.DayOfWeek == DayOfWeek.Friday || date.DayOfWeek == DayOfWeek.Saturday)
+                return new List<DateTime>();
+
+            var taken = await _appointmentDal.GetByDoctorAndDateAsync(doctorId, date);
+            var slots = new List<DateTime>();
+            var dayEnd = date.Date.AddHours(EndHour);
+
+            for (var start = date.Date.AddHours(StartHour); start < dayEnd; start = start.AddMinutes(SlotMinutes))
+            {
+                var end = start.AddMinutes(SlotMinutes);
+                bool isTaken = taken.Any(a =>
+                    a.AppointmentDate < end &&
+                    a.AppointmentDate.AddMinutes(a.DurationMinutes) > start);
+
+                if (!isTaken && start > DateTime.Now)
+                    slots.Add(start);
+            }
+
+            return slots;
+        }
+
+        public async Task<List<DateOnly>> GetAvailableDaysAsync(int doctorId)
+        {
+            var availableDays = new List<DateOnly>();
+
+            for (int i = 0; i < DaysAhead; i++)
+            {
+                var day = DateTime.Today.AddDays(i);
+                var slots = await GetAvailableSlotsAsync(doctorId, day);
+
+                if (slots.Any())
+                    availableDays.Add(DateOnly.FromDateTime(day));
+            }
+
+            return availableDays;
+        }
     }
 }

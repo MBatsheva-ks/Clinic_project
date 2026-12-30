@@ -16,9 +16,9 @@ namespace Clinic.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<DoctorDto>>> GetAll()
+        public async Task<ActionResult<List<DoctorDto>>> GetAll([FromQuery] int? specialtyId)
         {
-            return Ok(await _doctorBll.GetAllAsync());
+            return Ok(await _doctorBll.GetAllAsync(specialtyId));
         }
 
         [HttpGet("{id}")]
