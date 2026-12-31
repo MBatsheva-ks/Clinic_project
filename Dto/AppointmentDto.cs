@@ -11,12 +11,11 @@ namespace Dto
         public int DoctorId { get; set; }
         public DateTime AppointmentDate { get; set; }
         public int DurationMinutes { get; set; }
-        public string Status { get; set; }
-        public string Notes { get; set; }
+        public string? Status { get; set; }
+        public string? Notes { get; set; }
         public DateTime? CreatedAt { get; set; }
 
-        // שדות עזר לתצוגה נוחה ב-Angular (מתמלאים בשליפה אם בוצע Include)
-        public string PatientFullName { get; set; }
-        public string DoctorFullName { get; set; }
+        public string? PatientFullName { get; set; }
+        public string? DoctorFullName { get; set; }
     }
 }

@@ -21,7 +21,7 @@ namespace Clinic.Controllers
             return Ok(await _doctorBll.GetAllAsync(specialtyId));
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id}")] 
         public async Task<ActionResult<DoctorDto>> GetById(int id)
         {
             var doctor = await _doctorBll.GetByIdAsync(id);

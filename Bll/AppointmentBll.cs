@@ -205,9 +205,6 @@ namespace Bll
             if (doctor == null || !doctor.IsActive)
                 throw new InvalidOperationException("הרופא המבוקש לא קיים או אינו פעיל.");
 
-            if (date.DayOfWeek == DayOfWeek.Friday || date.DayOfWeek == DayOfWeek.Saturday)
-                return new List<DateTime>();
-
             // המרפאה סגורה בשישי ובשבת
             if (date.DayOfWeek == DayOfWeek.Friday || date.DayOfWeek == DayOfWeek.Saturday)
                 return new List<DateTime>();
